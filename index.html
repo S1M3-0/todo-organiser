@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Todo Organiser</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="app-header">
+      <h1>Todo Organiser</h1>
+      <p class="subtitle" id="summary"></p>
+    </header>
+
+    <button id="open-add" class="btn primary add-btn">+ Add task</button>
+    <section id="add-card" class="card add-card" hidden>
+      <form id="add-form" autocomplete="off">
+        <input id="new-title" class="input title-input" type="text" placeholder="What needs doing?" required maxlength="200" />
+        <div class="add-extra">
+          <textarea id="new-details" class="input" rows="3" placeholder="Details (optional)"></textarea>
+          <div class="date-row">
+            <label>Start date
+              <input id="new-start" class="input" type="date" />
+            </label>
+            <label>Deadline
+              <input id="new-deadline" class="input" type="datetime-local" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="cancel-add" class="btn ghost">Cancel</button>
+            <button type="submit" class="btn primary">Add task</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Tasks</h2>
+        <select id="sort" class="input sort-select" aria-label="Sort tasks">
+          <option value="deadline">Sort: Deadline</option>
+          <option value="created">Sort: Newest</option>
+          <option value="title">Sort: Title</option>
+        </select>
+      </div>
+      <ul id="active-list" class="task-list"></ul>
+      <p id="active-empty" class="empty">No tasks yet — add one above.</p>
+    </section>
+
+    <section>
+      <button id="toggle-completed" class="section-head section-toggle" aria-expanded="true">
+        <h2>Completed <span id="completed-count" class="count"></span></h2>
+        <span class="chev">▾</span>
+      </button>
+      <div id="completed-wrap">
+        <ul id="completed-list" class="task-list"></ul>
+        <p id="completed-empty" class="empty">Nothing completed yet.</p>
+        <button id="clear-completed" class="btn ghost danger small" hidden>Clear all completed</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pop-out for an opened task -->
+  <div id="overlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Task">
+      <ul id="modal-list" class="modal-list"></ul>
+    </div>
+  </div>
+
+  <template id="task-template">
+    <li class="task">
+      <div class="task-row">
+        <input type="checkbox" class="check task-check" />
+        <button class="task-main" aria-expanded="false">
+          <span class="task-title"></span>
+          <span class="preview" hidden></span>
+          <span class="sub-preview" hidden></span>
+          <span class="meta"></span>
+        </button>
+        <button class="icon-btn expand-btn" aria-label="Expand">▸</button>
+      </div>
+      <div class="task-body" hidden></div>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
