@@ -11,6 +11,11 @@
     <header class="app-header">
       <h1>Todo Organiser</h1>
       <p class="subtitle" id="summary"></p>
+      <div id="sync-bar" class="sync-bar" hidden>
+        <span class="sync-dot" aria-hidden="true"></span>
+        <span id="sync-status"></span>
+        <button id="sync-btn" class="btn small ghost" type="button"></button>
+      </div>
     </header>
 
     <button id="open-add" class="btn primary add-btn">+ Add task</button>
@@ -85,5 +90,6 @@
   </template>
 
   <script src="app.js"></script>
+  <script type="module" src="sync.js"></script>
 </body>
 </html>

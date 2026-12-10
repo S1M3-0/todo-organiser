@@ -27,12 +27,22 @@
     }
   }
 
-  function save() {
+  function saveLocal() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
       localStorage.setItem(UI_KEY, JSON.stringify(ui));
     } catch { /* storage unavailable — app still works for this session */ }
   }
+
+  // Every user change goes through save(): keep a local copy and tell the
+  // sync module (sync.js) so it can push the change to the cloud.
+  const changeListeners = [];
+  function save() {
+    pendingRemote = null; // a local edit wins over a not-yet-applied remote update
+    saveLocal();
+    for (const fn of changeListeners) fn(tasks);
+  }
+  let pendingRemote = null; // remote update held back while you're typing
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const findTask = id => tasks.find(t => t.id === id);
@@ -81,7 +91,11 @@
     addCard.hidden = !show;
     openAddBtn.hidden = show;
     if (show) newTitle.focus();
-    else addForm.reset();
+    else {
+      addForm.reset();
+      // hidden fields can keep focus, which would look like "still typing" to sync
+      if (addCard.contains(document.activeElement)) document.activeElement.blur();
+    }
   }
 
   openAddBtn.addEventListener('click', () => showAddForm(true));
@@ -513,9 +527,41 @@
     return [form];
   }
 
-  // Re-render only when nobody is typing, so in-progress input isn't lost
+  // "Busy" = the user is in the middle of typing/editing something
+  const isBusy = () => !!(editing.size || editingSubId || document.activeElement?.closest('form'));
+
+  // Re-render only when nobody is typing, so in-progress input isn't lost.
+  // Also applies any synced update that arrived while the user was busy.
   const safeRender = () => {
-    if (!editing.size && !document.activeElement?.closest('form')) render();
+    if (isBusy()) return;
+    if (pendingRemote) applyRemote(pendingRemote);
+    else render();
+  };
+
+  function applyRemote(remoteTasks) {
+    pendingRemote = null;
+    tasks = remoteTasks;
+    if (openId && !findTask(openId)) openId = null;
+    saveLocal();
+    render();
+  }
+
+  // Apply a held-back remote update as soon as the user stops typing/editing.
+  // (Polling is more reliable than focus events: hiding a focused form fires none.)
+  setInterval(() => {
+    if (pendingRemote && !isBusy()) applyRemote(pendingRemote);
+  }, 1000);
+
+  // ---------- Hooks used by sync.js ----------
+  window.todoApp = {
+    getTasks: () => tasks,
+    onChange: fn => changeListeners.push(fn),
+    /** Replace all tasks with a version from the cloud. */
+    setTasks(remoteTasks) {
+      if (JSON.stringify(remoteTasks) === JSON.stringify(tasks)) return;
+      if (isBusy()) pendingRemote = remoteTasks;  // don't yank the form away mid-typing
+      else applyRemote(remoteTasks);
+    },
   };
 
   // Refresh relative deadline labels every minute

@@ -320,3 +320,20 @@ body.modal-open { overflow: hidden; }
 
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes pop-in { from { opacity: 0; transform: scale(0.97) translateY(6px); } }
+
+/* ---------- Sync bar ---------- */
+.sync-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: -12px 0 20px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.sync-bar[hidden] { display: none; }
+.sync-bar .btn[hidden] { display: none; }
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+.sync-bar[data-state="on"] .sync-dot { background: var(--done); }
+.sync-bar[data-state="busy"] .sync-dot { background: var(--warn); }
+.sync-bar[data-state="error"] .sync-dot { background: var(--danger); }
