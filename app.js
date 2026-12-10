@@ -7,7 +7,7 @@
   // ---------- State ----------
   /**
    * Task shape:
-   * { id, title, details, startDate: 'YYYY-MM-DD'|'', deadline: 'YYYY-MM-DDTHH:mm'|'',
+   * { id, title, details, deadline: 'YYYY-MM-DDTHH:mm'|'',
    *   createdAt: ISO, completedAt: ISO|null, subtasks: [{ id, title, done }] }
    */
   let tasks = load(STORAGE_KEY, []);
@@ -48,11 +48,9 @@
   const findTask = id => tasks.find(t => t.id === id);
 
   // ---------- Date helpers ----------
-  const fmtDate = d => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   const fmtDateTime = d => d.toLocaleString(undefined, {
     day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });
-  const parseLocalDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 
   function deadlineStatus(task) {
     if (!task.deadline || task.completedAt) return null;
@@ -110,7 +108,6 @@
       id: uid(),
       title,
       details: $('new-details').value.trim(),
-      startDate: $('new-start').value,
       deadline: $('new-deadline').value,
       createdAt: new Date().toISOString(),
       completedAt: null,
@@ -291,9 +288,6 @@
       const cls = status === 'overdue' ? 'overdue' : status === 'soon' ? 'soon' : '';
       meta.append(badge(`Due ${fmtDateTime(new Date(task.deadline))} · ${relative(task.deadline)}`, cls));
     }
-    if (!isDone && task.startDate) {
-      meta.append(badge(`Starts ${fmtDate(parseLocalDate(task.startDate))}`));
-    }
     if (task.subtasks.length) {
       const doneCount = task.subtasks.filter(s => s.done).length;
       meta.append(badge(`${doneCount}/${task.subtasks.length} subtasks`));
@@ -357,7 +351,6 @@
     const info = el('dl', { class: 'info-grid' });
     const addInfo = (label, value) => info.append(el('dt', { textContent: label }), el('dd', { textContent: value }));
     addInfo('Created', fmtDateTime(new Date(task.createdAt)));
-    if (task.startDate) addInfo('Start date', fmtDate(parseLocalDate(task.startDate)));
     if (task.deadline) addInfo('Deadline', fmtDateTime(new Date(task.deadline)));
     if (isDone) addInfo('Completed', fmtDateTime(new Date(task.completedAt)));
 
@@ -494,7 +487,6 @@
   function renderEditForm(task) {
     const title = el('input', { class: 'input', type: 'text', value: task.title, required: true, maxLength: 200 });
     const details = el('textarea', { class: 'input', rows: 4, value: task.details, placeholder: 'Details (optional)' });
-    const start = el('input', { class: 'input', type: 'date', value: task.startDate || '' });
     const deadline = el('input', { class: 'input', type: 'datetime-local', value: task.deadline || '' });
 
     const form = el('form', {
@@ -505,7 +497,6 @@
         if (!t) return;
         task.title = t;
         task.details = details.value.trim();
-        task.startDate = start.value;
         task.deadline = deadline.value;
         editing.delete(task.id);
         save();
@@ -515,7 +506,6 @@
       title,
       details,
       el('div', { class: 'date-row' },
-        el('label', {}, 'Start date', start),
         el('label', {}, 'Deadline', deadline),
       ),
       el('div', { class: 'form-actions' },
